@@ -1,10 +1,13 @@
 """Классы для работы с PostgreSQL и выполнения SQL-запросов."""
-
-from typing import Any
+import os
+from pprint import pprint
+from typing import Any, Iterable, Optional
 
 import psycopg2
 from psycopg2.extensions import connection
 from psycopg2.extensions import cursor
+
+from src.database import queries
 
 
 class BaseDBManager:
@@ -12,52 +15,85 @@ class BaseDBManager:
 
     def __init__(self) -> None:
         """Инициализирует параметры подключения к базе данных."""
-        pass
+        self.config = self._load_db_config()
 
     def _load_db_config(self) -> dict[str, Any]:
         """Загружает конфигурацию БД из переменных окружения.
 
         :return: Словарь с параметрами подключения.
         """
-        pass
+        config = {
+            'dbname': os.getenv('DB_NAME'),
+            'user': os.getenv('DB_USER'),
+            'password': os.getenv('DB_PASSWORD'),
+            'host': os.getenv('DB_HOST'),
+            'port': os.getenv('DB_PORT'),
 
-    def _connect(self, db_name: str | None = None) -> connection:
+        }
+        return config
+
+    def _connect(self) -> connection:
         """Создает подключение к PostgreSQL.
 
-        :param db_name: Имя базы данных для подключения.
         :return: Объект подключения psycopg2.
         """
-        pass
+        connection = psycopg2.connect(**self.config)
+        return connection
 
-    def _get_cursor(self, db_name: str | None = None) -> tuple[connection, cursor]:
+    def _get_cursor(self) -> tuple[connection, cursor]:
         """Возвращает подключение и курсор для работы с БД.
 
-        :param db_name: Имя базы данных для подключения.
+
         :return: Кортеж из подключения и курсора.
         """
-        pass
+        con = self._connect()  # подключение
+        cur = con.cursor()  # курсор
+        return con, cur
+
+    def execute(self, query: str, data: Optional[Iterable[str]] = None, fetchone: bool = False,
+                fetchall: bool = False) -> None | list[tuple[Any, ...]]:
+        """
+        Выполняет запрос к базе данных
+        """
+        con, cur = self._get_cursor()
+        try:
+            cur.execute(query, data)
+            if fetchone:
+                return cur.fetchone()
+            if fetchall:
+                return cur.fetchall()
+            con.commit()
+        except Exception:
+            con.rollback()
+            raise
+        finally:
+            cur.close()
+            con.close()
 
     def create_database(self) -> None:
         """Создает базу данных, если она еще не существует."""
-        pass
+        self.execute(f'CREATE DATABASE {self.config['dbname']}')
 
     def create_tables(self) -> None:
         """Создает таблицы employers и vacancies в базе данных."""
-        pass
+        self.execute(queries.CREATE_TABLE_EMPLOYER)
+        self.execute(queries.CREATE_TABLE_VACANCY)
 
     def insert_companies(self, companies: list[dict[str, Any]]) -> None:
         """Добавляет компании в таблицу employers.
 
         :param companies: Список словарей компаний.
         """
-        pass
+        for c in companies:
+            self.execute(queries.INSERT_EMPLOYER, c)
 
     def insert_vacancies(self, vacancies: list[dict[str, Any]]) -> None:
         """Добавляет вакансии в таблицу vacancies.
 
         :param vacancies: Список словарей вакансий.
         """
-        pass
+        for v in vacancies:
+            self.execute(queries.INSERT_VACANCY, v)
 
 
 class DBManager(BaseDBManager):
@@ -68,28 +104,30 @@ class DBManager(BaseDBManager):
 
         :return: Список кортежей с названием компании и количеством вакансий.
         """
-        pass
+        return self.execute(queries.GET_EMPLOYERS_VACANCY_COUNT, fetchall=True)
 
     def get_all_vacancies(self) -> list[tuple[Any, ...]]:
         """Получает список всех вакансий с информацией о компании и зарплате.
 
         :return: Список кортежей с данными вакансий.
         """
-        pass
+        return self.execute(queries.GET_ALL_VACANCIES, fetchall=True)
+
 
     def get_avg_salary(self) -> float | None:
         """Получает среднюю зарплату по всем вакансиям.
 
         :return: Средняя зарплата или None.
         """
-        pass
+        return self.execute(queries.GET_AVG_SALARY, fetchone=True)
+
 
     def get_vacancies_with_higher_salary(self) -> list[tuple[Any, ...]]:
         """Получает вакансии с зарплатой выше средней.
 
         :return: Список кортежей с данными вакансий.
         """
-        pass
+        return self.execute(queries.GET_HIGHER_SALARY, fetchall=True)
 
     def get_vacancies_with_keyword(self, keyword: str) -> list[tuple[Any, ...]]:
         """Получает вакансии, в названии которых есть переданное слово.
@@ -97,4 +135,10 @@ class DBManager(BaseDBManager):
         :param keyword: Ключевое слово для поиска.
         :return: Список кортежей с найденными вакансиями.
         """
-        pass
+        return self.execute(queries.GET_VACANCY_BY_KEYWORD, data=[f'%{keyword}%'], fetchall=True)
+
+
+
+if __name__ == '__main__':
+    vacan = DBManager
+    pprint(vacan)

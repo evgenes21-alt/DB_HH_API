@@ -71,13 +71,15 @@ class HHAPIClient:
             'employment_form': raw_vacancy.get('employment_form')['name'],
             'experience': raw_vacancy.get('experience')['name'],
             'salary': raw_vacancy.get('salary'),
-            'name': raw_vacancy.get('name')
+            'name': raw_vacancy.get('name'),
+            'url': raw_vacancy.get('url'),
+            'employer_id': raw_vacancy.get('employer')['id']
 
         }
 
 if __name__ == '__main__':
     client = HHAPIClient()
-    pprint(client.get_employer_vacancies(1740))
+    #pprint(client.get_employer_vacancies(1740))
     #pprint(client.normalize_vacancy(1740)[0])
     #raw_data = client.get_employer_vacancies(1740)[0]
     #pprint(client.normalize_vacancy(raw_data))
