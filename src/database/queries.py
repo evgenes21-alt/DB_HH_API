@@ -21,13 +21,16 @@ CREATE_TABLE_VACANCY='''
 
 INSERT_EMPLOYER='''
     INSERT INTO employers
-    VALUES (%s,%s,%s);
+    VALUES (%s,%s,%s)
+    ON CONFLICT DO NOTHING;
     
 '''
 
 INSERT_VACANCY='''
     INSERT INTO vacancies
-    VALUES (%s,%s,%s,%s,%s,%s,%s);
+    VALUES (%s,%s,%s,%s,%s,%s,%s)
+    ON CONFLICT DO NOTHING;
+    
 '''
 
 GET_EMPLOYERS_VACANCY_COUNT = '''

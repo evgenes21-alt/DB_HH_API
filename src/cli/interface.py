@@ -23,13 +23,14 @@ def print_all_vacancies(items: list[tuple[Any, ...]]) -> None:
     #e.name as employer,
       #         v.name, v.url, v.salary_from, v.salary_to, v.currency
     for i, v in enumerate(items,1):
-        employer, name, url, salary_from, salary_to, currency = v
+        id, employer, name, url, salary_from, salary_to, currency = v
         print(f'{i}. {name}')
         print(f'Компания: {employer}')
         print(f'Адрес: {url}')
         print(f'ЗП от: {salary_from}')
         print(f'ЗП до: {salary_to}')
         print(f'Валюта: {currency}')
+        print()
 
 
 def print_avg_salary(avg_salary: float | None) -> None:
@@ -37,7 +38,7 @@ def print_avg_salary(avg_salary: float | None) -> None:
 
     :param avg_salary: Средняя зарплата.
     """
-    print(f'Средняя ЗП: {avg_salary}')
+    print(f'Средняя ЗП: {avg_salary:.2f}')
 
 
 def print_vacancies_with_higher_salary(items: list[tuple[Any, ...]]) -> None:
@@ -73,7 +74,7 @@ def run_user_interface(db_manager: DBManager) -> None:
         ''')
     while True:
 
-        choice = input('Введите номер действия:\n')
+        choice = int(input('Введите номер действия:\n'))
         if choice == 1:
             data = db_manager.get_all_vacancies()
             print_all_vacancies(data)

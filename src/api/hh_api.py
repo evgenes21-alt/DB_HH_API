@@ -65,15 +65,24 @@ class HHAPIClient:
         :param raw_vacancy: Исходные данные вакансии.
         :return: Нормализованный словарь вакансии.
         """
+        salary = raw_vacancy.get('salary') or {}
+        salary_from = int(salary.get('from')) if salary.get('from') else None
+        salary_to = int(salary.get('to')) if salary.get('to') else None
+        currency = salary.get('currency')
+
+
         return {
-            'area': raw_vacancy.get('area')['name'],
-            'employment': raw_vacancy.get('employment')['name'],
-            'employment_form': raw_vacancy.get('employment_form')['name'],
-            'experience': raw_vacancy.get('experience')['name'],
-            'salary': raw_vacancy.get('salary'),
+            #'area': raw_vacancy.get('area')['name'],
+            #'employment': raw_vacancy.get('employment')['name'],
+            #'employment_form': raw_vacancy.get('employment_form')['name'],
+            #'experience': raw_vacancy.get('experience')['name'],
+            'salary_from': salary_from,
+            'salary_to': salary_to,
+            'currency': currency,
             'name': raw_vacancy.get('name'),
             'url': raw_vacancy.get('url'),
-            'employer_id': raw_vacancy.get('employer')['id']
+            'employer_id': raw_vacancy.get('employer')['id'],
+            'id': raw_vacancy.get('id')
 
         }
 

@@ -85,7 +85,7 @@ class BaseDBManager:
         :param companies: Список словарей компаний.
         """
         for c in companies:
-            self.execute(queries.INSERT_EMPLOYER, c)
+            self.execute(queries.INSERT_EMPLOYER, [c['id'], c['name'], c['url']])
 
     def insert_vacancies(self, vacancies: list[dict[str, Any]]) -> None:
         """Добавляет вакансии в таблицу vacancies.
@@ -93,7 +93,7 @@ class BaseDBManager:
         :param vacancies: Список словарей вакансий.
         """
         for v in vacancies:
-            self.execute(queries.INSERT_VACANCY, v)
+            self.execute(queries.INSERT_VACANCY, [v['id'], v['name'], v['url'],  v['employer_id'],  v['salary_from'],  v['salary_to'],  v['currency']])
 
 
 class DBManager(BaseDBManager):
@@ -119,7 +119,7 @@ class DBManager(BaseDBManager):
 
         :return: Средняя зарплата или None.
         """
-        return self.execute(queries.GET_AVG_SALARY, fetchone=True)
+        return self.execute(queries.GET_AVG_SALARY, fetchone=True)[0]
 
 
     def get_vacancies_with_higher_salary(self) -> list[tuple[Any, ...]]:
