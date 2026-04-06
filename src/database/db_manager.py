@@ -1,4 +1,5 @@
 """Классы для работы с PostgreSQL и выполнения SQL-запросов."""
+
 import os
 from pprint import pprint
 from typing import Any, Iterable, Optional
@@ -23,12 +24,11 @@ class BaseDBManager:
         :return: Словарь с параметрами подключения.
         """
         config = {
-            'dbname': os.getenv('DB_NAME'),
-            'user': os.getenv('DB_USER'),
-            'password': os.getenv('DB_PASSWORD'),
-            'host': os.getenv('DB_HOST'),
-            'port': os.getenv('DB_PORT'),
-
+            "dbname": os.getenv("DB_NAME"),
+            "user": os.getenv("DB_USER"),
+            "password": os.getenv("DB_PASSWORD"),
+            "host": os.getenv("DB_HOST"),
+            "port": os.getenv("DB_PORT"),
         }
         return config
 
@@ -50,8 +50,13 @@ class BaseDBManager:
         cur = con.cursor()  # курсор
         return con, cur
 
-    def execute(self, query: str, data: Optional[Iterable[str]] = None, fetchone: bool = False,
-                fetchall: bool = False) -> None | list[tuple[Any, ...]]:
+    def execute(
+        self,
+        query: str,
+        data: Optional[Iterable[str]] = None,
+        fetchone: bool = False,
+        fetchall: bool = False,
+    ) -> None | list[tuple[Any, ...]]:
         """
         Выполняет запрос к базе данных
         """
@@ -72,7 +77,7 @@ class BaseDBManager:
 
     def create_database(self) -> None:
         """Создает базу данных, если она еще не существует."""
-        self.execute(f'CREATE DATABASE {self.config['dbname']}')
+        self.execute(f"CREATE DATABASE {self.config['dbname']}")
 
     def create_tables(self) -> None:
         """Создает таблицы employers и vacancies в базе данных."""
@@ -85,7 +90,7 @@ class BaseDBManager:
         :param companies: Список словарей компаний.
         """
         for c in companies:
-            self.execute(queries.INSERT_EMPLOYER, [c['id'], c['name'], c['url']])
+            self.execute(queries.INSERT_EMPLOYER, [c["id"], c["name"], c["url"]])
 
     def insert_vacancies(self, vacancies: list[dict[str, Any]]) -> None:
         """Добавляет вакансии в таблицу vacancies.
@@ -93,7 +98,18 @@ class BaseDBManager:
         :param vacancies: Список словарей вакансий.
         """
         for v in vacancies:
-            self.execute(queries.INSERT_VACANCY, [v['id'], v['name'], v['url'],  v['employer_id'],  v['salary_from'],  v['salary_to'],  v['currency']])
+            self.execute(
+                queries.INSERT_VACANCY,
+                [
+                    v["id"],
+                    v["name"],
+                    v["url"],
+                    v["employer_id"],
+                    v["salary_from"],
+                    v["salary_to"],
+                    v["currency"],
+                ],
+            )
 
 
 class DBManager(BaseDBManager):
@@ -113,14 +129,12 @@ class DBManager(BaseDBManager):
         """
         return self.execute(queries.GET_ALL_VACANCIES, fetchall=True)
 
-
     def get_avg_salary(self) -> float | None:
         """Получает среднюю зарплату по всем вакансиям.
 
         :return: Средняя зарплата или None.
         """
         return self.execute(queries.GET_AVG_SALARY, fetchone=True)[0]
-
 
     def get_vacancies_with_higher_salary(self) -> list[tuple[Any, ...]]:
         """Получает вакансии с зарплатой выше средней.
@@ -135,10 +149,6 @@ class DBManager(BaseDBManager):
         :param keyword: Ключевое слово для поиска.
         :return: Список кортежей с найденными вакансиями.
         """
-        return self.execute(queries.GET_VACANCY_BY_KEYWORD, data=[f'%{keyword}%'], fetchall=True)
-
-
-
-if __name__ == '__main__':
-    vacan = DBManager
-    pprint(vacan)
+        return self.execute(
+            queries.GET_VACANCY_BY_KEYWORD, data=[f"%{keyword}%"], fetchall=True
+        )

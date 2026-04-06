@@ -36,12 +36,14 @@ class VacancyService:
         return vacs
 
     def collect_all_data(
-            self,
-            employer_ids: list[int],
+        self,
+        employer_ids: list[int],
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Собирает компании и вакансии в рамках одного сценария.
 
         :param employer_ids: Список идентификаторов работодателей.
         :return: Кортеж из списка компаний и списка вакансий.
         """
-        return self.collect_companies(employer_ids), self.collect_vacancies(employer_ids)
+        return self.collect_companies(employer_ids), self.collect_vacancies(
+            employer_ids
+        )
