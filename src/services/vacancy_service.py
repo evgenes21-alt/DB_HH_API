@@ -13,7 +13,7 @@ class VacancyService:
 
         :param api_client: Экземпляр клиента hh.ru API.
         """
-        pass
+        self.api_client = api_client
 
     def collect_companies(self, employer_ids: list[int]) -> list[dict[str, Any]]:
         """Собирает данные о компаниях по списку идентификаторов.
@@ -21,7 +21,7 @@ class VacancyService:
         :param employer_ids: Список идентификаторов работодателей.
         :return: Список словарей компаний.
         """
-        pass
+        return [self.api_client.get_employer(e_id) for e_id in employer_ids]
 
     def collect_vacancies(self, employer_ids: list[int]) -> list[dict[str, Any]]:
         """Собирает данные о вакансиях по списку работодателей.
@@ -29,7 +29,11 @@ class VacancyService:
         :param employer_ids: Список идентификаторов работодателей.
         :return: Список словарей вакансий.
         """
-        pass
+        vacs = []
+        for e_id in employer_ids:
+            e_vacs = self.api_client.get_employer_vacancies(e_id)
+            vacs += e_vacs
+        return vacs
 
     def collect_all_data(
         self,
@@ -40,4 +44,6 @@ class VacancyService:
         :param employer_ids: Список идентификаторов работодателей.
         :return: Кортеж из списка компаний и списка вакансий.
         """
-        pass
+        return self.collect_companies(employer_ids), self.collect_vacancies(
+            employer_ids
+        )

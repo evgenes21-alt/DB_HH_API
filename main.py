@@ -17,7 +17,6 @@ def main() -> None:
     vacancy_service = VacancyService(api_client=api_client)
     db_manager = DBManager()
 
-    db_manager.create_database()
     db_manager.create_tables()
 
     companies, vacancies = vacancy_service.collect_all_data(EMPLOYER_IDS)
